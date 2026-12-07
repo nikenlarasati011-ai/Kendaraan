@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Petualangan Kendaraan PAUD</title>
+  <style>
+    :root {
+      --bg-sky: #E0F7FA;
+      --primary: #FF7043;
+      --secondary: #29B6F6;
+      --success: #66BB6A;
+      --warning: #FFA726;
+      --text-dark: #263238;
+      --card-bg: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #81D4FA 0%, #E1F5FE 60%, #DCEDC8 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-dark);
+    }
+
+    .container {
+      width: 95%;
+      max-width: 650px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      border: 6px solid #FFD54F;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #E65100;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Input Nama */
+    input[type="text"] {
+      width: 85%;
+      padding: 15px;
+      font-size: 1.3rem;
+      border: 4px solid var(--secondary);
+      border-radius: 18px;
+      text-align: center;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* Tombol Utama */
+    .btn-main {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #D84315;
+      transition: transform 0.1s;
+    }
+
+    .btn-main:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #D84315;
+    }
+
+    /* Area Permainan */
+    .header-info {
+      display: flex;
+      justify-content: space-between;
+      background: #FFF9C4;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+
+    .vehicle-stage {
+      background: #F5F5F5;
+      border: 4px dashed #B0BEC5;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .vehicle-emoji {
+      font-size: 6rem;
+      line-height: 1.1;
+      display: block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .vehicle-name {
+      font-size: 1.6rem;
+      font-weight: bold;
+      margin-top: 8px;
+      color: #37474F;
+    }
+
+    /* Pilihan Tempat (Darat, Laut, Udara) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .option-card {
+      border: none;
+      border-radius: 20px;
+      padding: 16px 8px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s;
+    }
+
+    .option-card:active {
+      transform: scale(0.93);
+    }
+
+    .opt-darat { background: #66BB6A; box-shadow: 0 6px 0 #388E3C; }
+    .opt-laut  { background: #29B6F6; box-shadow: 0 6px 0 #0288D1; }
+    .opt-udara { background: #AB47BC; box-shadow: 0 6px 0 #7B1FA2; }
+
+    .opt-icon {
+      font-size: 2.8rem;
+    }
+
+    /* Umpan Balik */
+    .feedback {
+      margin-top: 15px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      min-height: 36px;
+    }
+
+    /* Layar Akhir */
+    .stars {
+      font-size: 3.5rem;
+      margin: 15px 0;
+    }
+
+    .status-sync {
+      font-size: 0.95rem;
+      color: #546E7A;
+      background: #ECEFF1;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.5rem; }
+      .vehicle-emoji { font-size: 5rem; }
+      .option-card { font-size: 1rem; padding: 12px 4px; }
+      .opt-icon { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LAYAR 1: MULAI -->
+  <div id="screen-start" class="screen active">
+    <h1>🚦 Mengenal Kendaraan 🚤✈️</h1>
+    <p>Halo adik-adik! Ayo kita kelompokkan kendaraan di darat, laut, dan udara.</p>
+    <input type="text" id="student-name" placeholder="Ketik Nama Anak di Sini..." autocomplete="off">
+    <br>
+    <button class="btn-main" onclick="startGame()">MULAI BERMAIN ▶️</button>
+  </div>
+
+  <!-- LAYAR 2: PERMAINAN -->
+  <div id="screen-game" class="screen">
+    <div class="header-info">
+      <span>👤 <span id="display-name">Siswa</span></span>
+      <span>⭐ Skor: <span id="score">0</span></span>
+      <span>Soal <span id="q-num">1</span>/6</span>
+    </div>
+
+    <div class="vehicle-stage">
+      <span id="v-emoji" class="vehicle-emoji">🚗</span>
+      <div id="v-name" class="vehicle-name">Mobil</div>
+    </div>
+
+    <p style="margin-bottom: 12px; font-weight: bold;">Di mana kendaraan ini berjalan?</p>
+
+    <div class="options-grid">
+      <button class="option-card opt-darat" onclick="checkAnswer('Darat')">
+        <span class="opt-icon">🛣️</span>
+        <span>DARAT</span>
+      </button>
+      <button class="option-card opt-laut" onclick="checkAnswer('Laut')">
+        <span class="opt-icon">🌊</span>
+        <span>LAUT</span>
+      </button>
+      <button class="option-card opt-udara" onclick="checkAnswer('Udara')">
+        <span class="opt-icon">☁️</span>
+        <span>UDARA</span>
+      </button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+  <!-- LAYAR 3: SELESAI -->
+  <div id="screen-end" class="screen">
+    <h1>🎉 Hebat Sekali! 🎉</h1>
+    <p>Terima kasih <strong id="final-name">Siswa</strong> sudah bermain!</p>
+    <div class="stars" id="star-rating">⭐⭐⭐</div>
+    <p style="font-size: 1.5rem; font-weight: bold;">Nilai Akhir: <span id="final-score">100</span></p>
+    <div id="sync-status" class="status-sync">Menyimpan nilai ke catatan Ibu/Bapak Guru...</div>
+    <button class="btn-main" onclick="resetGame()">MAIN LAGI 🔄</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+  const GOOGLE_SCRIPT_URL = "TEMPEL_URL_GOOGLE_APPS_SCRIPT_DI_SINI";
+  // =========================================================================
+
+  const questions = [
+    { name: "Mobil", emoji: "🚗", type: "Darat" },
+    { name: "Pesawat Terbang", emoji: "✈️", type: "Udara" },
+    { name: "Kapal Laut", emoji: "🚢", type: "Laut" },
+    { name: "Kereta Api", emoji: "🚂", type: "Darat" },
+    { name: "Helikopter", emoji: "🚁", type: "Udara" },
+    { name: "Perahu Layar", emoji: "⛵", type: "Laut" }
+  ];
+
+  let currentIdx = 0;
+  let score = 0;
+  let studentName = "";
+  let isLocked = false;
+
+  // Efek Suara Ceria Tanpa File Eksternal (Web Audio API)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+      osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+      osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.4);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(250, audioCtx.currentTime);
+      osc.frequency.linearRampToValueAtTime(180, audioCtx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    }
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startGame() {
+    const input = document.getElementById('student-name').value.trim();
+    if (!input) {
+      alert("Ayo tulis nama anak terlebih dahulu ya!");
+      return;
+    }
+    studentName = input;
+    currentIdx = 0;
+    score = 0;
+    document.getElementById('display-name').textContent = studentName;
+    document.getElementById('score').textContent = score;
+    switchScreen('screen-game');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    isLocked = false;
+    const q = questions[currentIdx];
+    document.getElementById('q-num').textContent = currentIdx + 1;
+    document.getElementById('v-emoji').textContent = q.emoji;
+    document.getElementById('v-name').textContent = q.name;
+    document.getElementById('feedback').textContent = "";
+  }
+
+  function checkAnswer(selected) {
+    if (isLocked) return;
+    const q = questions[currentIdx];
+    const fb = document.getElementById('feedback');
+
+    if (selected === q.type) {
+      isLocked = true;
+      playTone('correct');
+      score += 10;
+      document.getElementById('score').textContent = score;
+      fb.style.color = "#2E7D32";
+      fb.textContent = `🌟 Benar! ${q.name} ada di ${q.type}!`;
+
+      setTimeout(() => {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+          loadQuestion();
+        } else {
+          finishGame();
+        }
+      }, 1300);
+    } else {
+      playTone('wrong');
+      fb.style.color = "#D84315";
+      fb.textContent = `🤔 Coba lagi ya! Di mana ${q.name} bergerak?`;
+    }
+  }
+
+  function finishGame() {
+    switchScreen('screen-end');
+    document.getElementById('final-name').textContent = studentName;
+    const finalScore = Math.round((score / (questions.length * 10)) * 100);
+    document.getElementById('final-score').textContent = finalScore;
+    sendToGoogleSheets(studentName, finalScore);
+  }
+
+  function sendToGoogleSheets(nama, nilai) {
+    const statusEl = document.getElementById('sync-status');
+    if (GOOGLE_SCRIPT_URL === "TEMPEL_URL_GOOGLE_APPS_SCRIPT_DI_SINI") {
+      statusEl.textContent = "ℹ️ Mode Latihan (Belum ditautkan ke Google Spreadsheet).";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("Nama", nama);
+    formData.append("Nilai", nilai);
+    formData.append("Materi", "Kendaraan Darat, Laut, Udara");
+
+    fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: formData })
+      .then(() => {
+        statusEl.textContent = "✅ Nilai berhasil tersimpan di Google Spreadsheet Guru!";
+      })
+      .catch(() => {
+        statusEl.textContent = "⚠️ Gagal mengirim ke Spreadsheet. Periksa koneksi internet.";
+      });
+  }
+
+  function resetGame() {
+    document.getElementById('student-name').value = "";
+    switchScreen('screen-start');
+  }
+</script>
+
+</body>
+</html>
